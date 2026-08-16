@@ -19,12 +19,13 @@ jobs:
     name: Build (Apple Silicon)
     runs-on: macos-26
     timeout-minutes: 20
-    env:
-      KAWA_DERIVED_DATA: ${{ runner.temp }}/KawaDerivedData
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+
+      - name: Configure build path
+        run: echo "KAWA_DERIVED_DATA=$RUNNER_TEMP/KawaDerivedData" >> "$GITHUB_ENV"
 
       - name: Show toolchain
         run: |
