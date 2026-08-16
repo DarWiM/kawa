@@ -20,7 +20,5 @@ DerivedData
 Kawa.app
 .DS_Store
 
-# Carthage
-#
-Carthage/Checkouts
-Carthage/Build
+*.xcresult
+.swiftpm/

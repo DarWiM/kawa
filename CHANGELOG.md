@@ -1,3 +1,11 @@
+## 2.0.0 (16 Aug 2026)
+
+* Add native Apple Silicon support.
+* Replace Carthage and MASShortcut with Swift Package Manager and KeyboardShortcuts.
+* Rebuild the menu bar and settings experience with SwiftUI.
+* Add current-input-source state, direct menu switching, and a lightweight switch HUD.
+* Move to Swift 6 and macOS 14.
+
 ## 1.1.0 (10 Nov 2017)
 
 * Remove previous notifications on new one (#17)

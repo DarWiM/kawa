@@ -1,45 +1,42 @@
-import Cocoa
+import KeyboardShortcuts
+import SwiftUI
 
-class ShortcutCellView: NSTableCellView {
-  @IBOutlet weak var shortcutView: MASShortcutView!
+struct SourceShortcutRow: View {
+  let source: InputSource
+  let allSources: [InputSource]
+  let onChange: () -> Void
 
-  var inputSource: InputSource?
-  var shortcutKey: String?
+  var body: some View {
+    HStack(spacing: 12) {
+      InputSourceIcon(source: source, size: 28)
 
-  func setInputSource(_ inputSource: InputSource) {
-    self.inputSource = inputSource
-    shortcutKey = inputSource.id.replacingOccurrences(of: ".", with: "-")
-    shortcutView.associatedUserDefaultsKey = shortcutKey!
-    shortcutView.shortcutValueChange = self.shortcutValueDidChange
-    MASShortcutBinder.shared().bindShortcut(withDefaultsKey: shortcutKey!, toAction: selectInput)
-  }
+      VStack(alignment: .leading, spacing: 2) {
+        Text(source.name)
+          .font(.body.weight(.medium))
 
-  func shortcutValueDidChange(_ sender: MASShortcutView?) {
-    if sender?.shortcutValue == nil {
-      resetShortcutBinder()
+        if !source.languageSummary.isEmpty {
+          Text(source.languageSummary)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+      }
+
+      Spacer(minLength: 20)
+
+      KeyboardShortcuts.Recorder(for: source.shortcutName) { _ in
+        onChange()
+      }
+      .shortcutValidation { shortcut in
+        if let conflict = allSources.first(where: {
+          $0.id != source.id && KeyboardShortcuts.getShortcut(for: $0.shortcutName) == shortcut
+        }) {
+          return .disallow(reason: "该快捷键已用于“\(conflict.name)”。")
+        }
+
+        return .allow
+      }
+      .frame(width: 150)
     }
-  }
-
-  func resetShortcutBinder() {
-    MASShortcutBinder.shared().breakBinding(withDefaultsKey: shortcutKey!)
-    MASShortcutBinder.shared().bindShortcut(withDefaultsKey: shortcutKey!, toAction: selectInput)
-  }
-
-  func selectInput() {
-    guard let inputSource = inputSource else { return }
-
-    inputSource.select()
-
-    if PermanentStorage.showsNotification {
-      showNotification(inputSource.name, icon: inputSource.icon)
-    }
-  }
-
-  func showNotification(_ message: String, icon: NSImage?) {
-    NSUserNotificationCenter.default.removeAllDeliveredNotifications()
-    let notification = NSUserNotification()
-    notification.informativeText = message
-    notification.contentImage = icon
-    NSUserNotificationCenter.default.deliver(notification)
+    .padding(.vertical, 5)
   }
 }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Scheme
-   LastUpgradeVersion = "1150"
+   LastUpgradeVersion = "2660"
    version = "1.3">
    <BuildAction
       parallelizeBuildables = "YES"
@@ -17,20 +17,6 @@
                BlueprintIdentifier = "CC6D8EC71B654099005682C0"
                BuildableName = "Kawa.app"
                BlueprintName = "kawa"
-               ReferencedContainer = "container:kawa.xcodeproj">
-            </BuildableReference>
-         </BuildActionEntry>
-         <BuildActionEntry
-            buildForTesting = "YES"
-            buildForRunning = "YES"
-            buildForProfiling = "NO"
-            buildForArchiving = "NO"
-            buildForAnalyzing = "YES">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "CC6D8ED91B654099005682C0"
-               BuildableName = "kawaTests.xctest"
-               BlueprintName = "kawaTests"
                ReferencedContainer = "container:kawa.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -51,16 +37,6 @@
          </BuildableReference>
       </MacroExpansion>
       <Testables>
-         <TestableReference
-            skipped = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "CC6D8ED91B654099005682C0"
-               BuildableName = "kawaTests.xctest"
-               BlueprintName = "kawaTests"
-               ReferencedContainer = "container:kawa.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

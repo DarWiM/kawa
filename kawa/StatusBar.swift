@@ -1,25 +1,35 @@
-import AppKit
-import Cocoa
+import SwiftUI
 
-class StatusBar {
-  static let shared: StatusBar = StatusBar()
-
-  let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-
-  init() {
-    let button = item.button!
-
-    let buttonImage = NSImage(named: "StatusItemIcon")
-    buttonImage?.isTemplate = true
-
-    button.target = self
-    button.action = #selector(StatusBar.action(_:))
-    button.image = buttonImage
-    button.appearsDisabled = false;
-    button.toolTip = "Click to open preferences"
+struct MenuBarLabel: View {
+  var body: some View {
+    Image("StatusItemIcon")
+      .renderingMode(.template)
+      .resizable()
+      .scaledToFit()
+      .frame(width: 18, height: 18)
+      .help("Kawa")
+      .accessibilityLabel("Kawa")
   }
+}
 
-  @objc func action(_ sender: NSButton) {
-    MainWindowController.shared.showAndActivate(sender)
+struct InputSourceIcon: View {
+  let source: InputSource?
+  let size: CGFloat
+
+  var body: some View {
+    Group {
+      if let icon = source?.icon {
+        Image(nsImage: icon)
+          .resizable()
+          .scaledToFit()
+      } else {
+        Image(systemName: "keyboard")
+          .resizable()
+          .scaledToFit()
+          .symbolRenderingMode(.hierarchical)
+      }
+    }
+    .frame(width: size, height: size)
+    .accessibilityHidden(true)
   }
 }

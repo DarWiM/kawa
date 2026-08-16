@@ -1,39 +1,30 @@
-import Cocoa
+import Foundation
 
-class PermanentStorage {
-  private static func object<T>(forKey key: StorageKey, withDefault defaultValue: T) -> T {
-    if let val = UserDefaults.standard.object(forKey: key.rawValue) as? T {
-      return val
-    } else {
-      return defaultValue
-    }
+enum PermanentStorage {
+  private enum Key {
+    static let showsSwitchHUD = "shows-switch-hud"
+    static let hasCompletedOnboarding = "has-completed-onboarding"
   }
 
-  private static func set<T>(_ value: T, forKey key: StorageKey) {
-    UserDefaults.standard.set((value as AnyObject), forKey: key.rawValue)
-    UserDefaults.standard.synchronize()
-  }
-
-  private enum StorageKey: String {
-    case showsNotification = "show-notification"
-    case launchedForTheFirstTime = "launched-for-the-first-time"
-  }
-
-  static var showsNotification: Bool {
+  static var showsSwitchHUD: Bool {
     get {
-      return object(forKey: .showsNotification, withDefault: false)
+      guard UserDefaults.standard.object(forKey: Key.showsSwitchHUD) != nil else {
+        return true
+      }
+
+      return UserDefaults.standard.bool(forKey: Key.showsSwitchHUD)
     }
     set {
-      set(newValue, forKey: .showsNotification)
+      UserDefaults.standard.set(newValue, forKey: Key.showsSwitchHUD)
     }
   }
 
-  static var launchedForTheFirstTime: Bool {
+  static var hasCompletedOnboarding: Bool {
     get {
-      return object(forKey: .launchedForTheFirstTime, withDefault: true)
+      UserDefaults.standard.bool(forKey: Key.hasCompletedOnboarding)
     }
     set {
-      set(newValue, forKey: .launchedForTheFirstTime)
+      UserDefaults.standard.set(newValue, forKey: Key.hasCompletedOnboarding)
     }
   }
 }

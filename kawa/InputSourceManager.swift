@@ -1,74 +1,213 @@
+import AppKit
 import Carbon
-import Cocoa
+import Combine
+import KeyboardShortcuts
+import ServiceManagement
 
-class InputSource {
+struct InputSource: Identifiable, Equatable {
   let tisInputSource: TISInputSource
+  let id: String
+  let name: String
+  let languages: [String]
   let icon: NSImage?
 
-  var id: String {
-    return tisInputSource.id
-  }
+  init?(tisInputSource: TISInputSource) {
+    guard
+      let id = tisInputSource.kawaIdentifier,
+      let name = tisInputSource.kawaLocalizedName
+    else {
+      return nil
+    }
 
-  var name: String {
-    return tisInputSource.name
-  }
-
-  init(tisInputSource: TISInputSource) {
     self.tisInputSource = tisInputSource
+    self.id = id
+    self.name = name
+    self.languages = tisInputSource.kawaLanguages
+    self.icon = Self.loadIcon(from: tisInputSource.kawaIconURL)
+  }
 
-    var iconImage: NSImage? = nil
+  var shortcutName: KeyboardShortcuts.Name {
+    .init("input-source.\(id)")
+  }
 
-    if let imageURL = tisInputSource.iconImageURL {
-      for url in [imageURL.retinaImageURL, imageURL.tiffImageURL, imageURL] {
-        if let image = NSImage(contentsOf: url) {
-          iconImage = image
-          break
+  var languageSummary: String {
+    guard let primaryLanguage = languages.first else {
+      return ""
+    }
+
+    return Locale.current.localizedString(forLanguageCode: primaryLanguage) ?? primaryLanguage
+  }
+
+  static func == (lhs: InputSource, rhs: InputSource) -> Bool {
+    lhs.id == rhs.id
+  }
+
+  private static func loadIcon(from url: URL?) -> NSImage? {
+    guard let url else {
+      return nil
+    }
+
+    let candidates = [url.retinaVariant, url.tiffVariant, url]
+    return candidates.lazy.compactMap(NSImage.init(contentsOf:)).first
+  }
+}
+
+@MainActor
+final class InputSourceManager: ObservableObject {
+  static let shared = InputSourceManager()
+
+  @Published private(set) var sources: [InputSource] = []
+  @Published private(set) var selectedSourceID: String?
+  @Published private(set) var launchesAtLogin = false
+  @Published private(set) var errorMessage: String?
+  @Published private(set) var shortcutRevision = 0
+  @Published var showsSwitchHUD: Bool {
+    didSet {
+      PermanentStorage.showsSwitchHUD = showsSwitchHUD
+    }
+  }
+
+  private var notificationObservers: [NSObjectProtocol] = []
+
+  init() {
+    showsSwitchHUD = PermanentStorage.showsSwitchHUD
+    launchesAtLogin = SMAppService.mainApp.status == .enabled
+    refreshSources()
+    observeInputSourceChanges()
+  }
+
+  var selectedSource: InputSource? {
+    sources.first { $0.id == selectedSourceID }
+  }
+
+  var hasConfiguredShortcuts: Bool {
+    sources.contains { KeyboardShortcuts.getShortcut(for: $0.shortcutName) != nil }
+  }
+
+  func refreshSources() {
+    let values = TISCreateInputSourceList(nil, false).takeRetainedValue() as NSArray
+    let inputSourceList = values as? [TISInputSource] ?? []
+
+    sources = inputSourceList
+      .filter {
+        $0.kawaCategory == (kTISCategoryKeyboardInputSource as String) && $0.kawaIsSelectable
+      }
+      .compactMap(InputSource.init(tisInputSource:))
+      .sorted {
+        $0.name.localizedStandardCompare($1.name) == .orderedAscending
+      }
+
+    refreshSelection()
+    bindKeyboardShortcuts()
+  }
+
+  func select(_ source: InputSource) {
+    let result = TISSelectInputSource(source.tisInputSource)
+    guard result == noErr else {
+      errorMessage = "无法切换到“\(source.name)”（错误码 \(result)）。"
+      return
+    }
+
+    selectedSourceID = source.id
+    if showsSwitchHUD {
+      InputSourceHUD.shared.show(source: source)
+    }
+
+    DispatchQueue.main.async { [weak self] in
+      self?.refreshSelection()
+    }
+  }
+
+  func setLaunchesAtLogin(_ enabled: Bool) {
+    let service = SMAppService.mainApp
+
+    do {
+      if enabled {
+        try service.register()
+      } else {
+        try service.unregister()
+      }
+
+      launchesAtLogin = service.status == .enabled
+      if enabled, service.status == .requiresApproval {
+        errorMessage = "请在“系统设置 → 通用 → 登录项”中允许 Kawa 登录时启动。"
+      }
+    } catch {
+      launchesAtLogin = service.status == .enabled
+      errorMessage = error.localizedDescription
+    }
+  }
+
+  func shortcutsDidChange() {
+    shortcutRevision &+= 1
+  }
+
+  func clearError() {
+    errorMessage = nil
+  }
+
+  private func refreshSelection() {
+    guard let current = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue() else {
+      selectedSourceID = nil
+      return
+    }
+
+    selectedSourceID = current.kawaIdentifier
+  }
+
+  private func bindKeyboardShortcuts() {
+    KeyboardShortcuts.removeAllHandlers()
+
+    for source in sources {
+      let sourceID = source.id
+      KeyboardShortcuts.onKeyUp(for: source.shortcutName) { [weak self] in
+        guard
+          let self,
+          let latestSource = self.sources.first(where: { $0.id == sourceID })
+        else {
+          return
         }
+
+        self.select(latestSource)
       }
     }
-
-    if iconImage == nil, let iconRef = tisInputSource.iconRef {
-      iconImage = NSImage(iconRef: iconRef)
-    }
-
-    self.icon = iconImage
   }
 
-  func select() {
-    TISSelectInputSource(tisInputSource)
-  }
-}
+  private func observeInputSourceChanges() {
+    let center = DistributedNotificationCenter.default()
+    let selectionName = Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String)
+    let enabledSourcesName = Notification.Name(kTISNotifyEnabledKeyboardInputSourcesChanged as String)
 
-extension InputSource: Equatable {
-  static func == (lhs: InputSource, rhs: InputSource) -> Bool {
-    return lhs.id == rhs.id
-  }
-}
+    notificationObservers.append(
+      center.addObserver(forName: selectionName, object: nil, queue: .main) { [weak self] _ in
+        MainActor.assumeIsolated {
+          self?.refreshSelection()
+        }
+      }
+    )
 
-extension InputSource {
-  static var sources: [InputSource] {
-    let inputSourceNSArray = TISCreateInputSourceList(nil, false).takeRetainedValue() as NSArray
-    let inputSourceList = inputSourceNSArray as! [TISInputSource]
-
-    return inputSourceList
-      .filter {
-        $0.category == TISInputSource.Category.keyboardInputSource && $0.isSelectable
-    }.map {
-      InputSource(tisInputSource: $0)
-    }
+    notificationObservers.append(
+      center.addObserver(forName: enabledSourcesName, object: nil, queue: .main) { [weak self] _ in
+        MainActor.assumeIsolated {
+          self?.refreshSources()
+        }
+      }
+    )
   }
 }
 
 private extension URL {
-  var retinaImageURL: URL {
-    var components = pathComponents
-    let filename: String = components.removeLast()
-    let ext: String = pathExtension
-    let retinaFilename = filename.replacingOccurrences(of: "." + ext, with: "@2x." + ext)
-    return NSURL.fileURL(withPathComponents: components + [retinaFilename])!
+  var retinaVariant: URL {
+    let baseName = deletingPathExtension().lastPathComponent
+    let directory = deletingLastPathComponent()
+    var result = directory.appendingPathComponent("\(baseName)@2x")
+    if !pathExtension.isEmpty {
+      result.appendPathExtension(pathExtension)
+    }
+    return result
   }
 
-  var tiffImageURL: URL {
-    return deletingPathExtension().appendingPathExtension("tiff")
+  var tiffVariant: URL {
+    deletingPathExtension().appendingPathExtension("tiff")
   }
 }

@@ -1,32 +1,34 @@
-import Cocoa
+import AppKit
+import SwiftUI
 
-@NSApplicationMain
-class AppDelegate: NSObject, NSApplicationDelegate {
-  let statusBar = StatusBar.shared
+@MainActor
+final class ApplicationDelegate: NSObject, NSApplicationDelegate {
+  func applicationDidFinishLaunching(_ notification: Notification) {
+    let shouldShowSettings = CommandLine.arguments.contains("--show-settings")
+      || !PermanentStorage.hasCompletedOnboarding
 
-  var justLaunched: Bool = true
-
-  func applicationDidFinishLaunching(_ aNotification: Notification) {
-    if PermanentStorage.launchedForTheFirstTime {
-      PermanentStorage.launchedForTheFirstTime = false
-    }
-  }
-
-  func applicationDidBecomeActive(_ notification: Notification) {
-    if !justLaunched || PermanentStorage.launchedForTheFirstTime {
-      showPreferences()
+    guard shouldShowSettings else {
+      return
     }
 
-    if justLaunched {
-      justLaunched = false
+    PermanentStorage.hasCompletedOnboarding = true
+    DispatchQueue.main.async {
+      PreferencesWindowController.shared.show(model: .shared)
     }
   }
+}
 
-  @IBAction func showPreferences(_ sender: AnyObject? = nil) {
-    MainWindowController.shared.showAndActivate(self)
-  }
+@main
+struct KawaApp: App {
+  @NSApplicationDelegateAdaptor(ApplicationDelegate.self) private var applicationDelegate
+  @StateObject private var inputSources = InputSourceManager.shared
 
-  @IBAction func hidePreferences(_ sender: AnyObject?) {
-    MainWindowController.shared.close()
+  var body: some Scene {
+    MenuBarExtra {
+      MenuBarContentView(model: inputSources)
+    } label: {
+      MenuBarLabel()
+    }
+    .menuBarExtraStyle(.menu)
   }
 }

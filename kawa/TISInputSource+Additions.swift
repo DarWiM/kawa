@@ -1,46 +1,44 @@
+import Carbon
 import Foundation
 
 extension TISInputSource {
-  enum Category {
-    static var keyboardInputSource: String {
-      return kTISCategoryKeyboardInputSource as String
-    }
-  }
-
-  private func getProperty(_ key: CFString) -> AnyObject? {
-    let cfType = TISGetInputSourceProperty(self, key)
-    if (cfType != nil) {
-      return Unmanaged<AnyObject>.fromOpaque(cfType!).takeUnretainedValue()
-    } else {
+  private func kawaProperty<T>(_ key: CFString, as type: T.Type = T.self) -> T? {
+    guard let pointer = TISGetInputSourceProperty(self, key) else {
       return nil
     }
+
+    return Unmanaged<AnyObject>.fromOpaque(pointer).takeUnretainedValue() as? T
   }
 
-  var id: String {
-    return getProperty(kTISPropertyInputSourceID) as! String
+  var kawaIdentifier: String? {
+    kawaProperty(kTISPropertyInputSourceID)
   }
 
-  var name: String {
-    return getProperty(kTISPropertyLocalizedName) as! String
+  var kawaLocalizedName: String? {
+    kawaProperty(kTISPropertyLocalizedName)
   }
 
-  var category: String {
-    return getProperty(kTISPropertyInputSourceCategory) as! String
+  var kawaCategory: String? {
+    kawaProperty(kTISPropertyInputSourceCategory)
   }
 
-  var isSelectable: Bool {
-    return getProperty(kTISPropertyInputSourceIsSelectCapable) as! Bool
+  var kawaIsSelectable: Bool {
+    if let value: Bool = kawaProperty(kTISPropertyInputSourceIsSelectCapable) {
+      return value
+    }
+
+    if let value: NSNumber = kawaProperty(kTISPropertyInputSourceIsSelectCapable) {
+      return value.boolValue
+    }
+
+    return false
   }
 
-  var sourceLanguages: [String] {
-    return getProperty(kTISPropertyInputSourceLanguages) as! [String]
+  var kawaLanguages: [String] {
+    kawaProperty(kTISPropertyInputSourceLanguages) ?? []
   }
 
-  var iconImageURL: URL? {
-    return getProperty(kTISPropertyIconImageURL) as! URL?
-  }
-
-  var iconRef: IconRef? {
-    return OpaquePointer(TISGetInputSourceProperty(self, kTISPropertyIconRef)) as IconRef?
+  var kawaIconURL: URL? {
+    kawaProperty(kTISPropertyIconImageURL)
   }
 }
