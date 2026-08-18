@@ -1,5 +1,3 @@
-![Kawa](resource/png/logo.png)
-
 # Kawa NG
 
 [![CI](https://github.com/Akelio-zhang/kawa-ng/actions/workflows/ci.yml/badge.svg)](https://github.com/Akelio-zhang/kawa-ng/actions/workflows/ci.yml)
