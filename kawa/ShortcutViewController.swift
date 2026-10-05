@@ -42,7 +42,7 @@ struct MenuBarContentView: View {
 
     Divider()
 
-    Button("退出 Kawa") {
+    Button("退出 kawa-ng") {
       NSApp.terminate(nil)
     }
     .keyboardShortcut("q", modifiers: .command)

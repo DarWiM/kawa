@@ -1,21 +1,12 @@
+import AppKit
 import SwiftUI
 
 struct PreferencesView: View {
   @ObservedObject var model: InputSourceManager
 
   var body: some View {
-    TabView {
-      shortcutsPane
-        .tabItem {
-          Label("快捷键", systemImage: "command")
-        }
-
-      generalPane
-        .tabItem {
-          Label("通用", systemImage: "gearshape")
-        }
-    }
-    .frame(width: 560, height: 420)
+    PreferencesTabs(shortcuts: shortcutsPane, general: generalPane)
+      .frame(width: 560, height: 420)
     .alert(
       "操作未完成",
       isPresented: Binding(
@@ -61,7 +52,7 @@ struct PreferencesView: View {
     Form {
       Section("启动") {
         Toggle(
-          "登录时启动 Kawa",
+          "登录时启动 kawa-ng",
           isOn: Binding(
             get: { model.launchesAtLogin },
             set: { enabled in
@@ -86,5 +77,41 @@ struct PreferencesView: View {
     }
     .formStyle(.grouped)
     .padding(.top, 8)
+  }
+}
+
+private struct PreferencesTabs<Shortcuts: View, General: View>: NSViewControllerRepresentable {
+  let shortcuts: Shortcuts
+  let general: General
+
+  func makeNSViewController(context: Context) -> NSTabViewController {
+    let controller = NSTabViewController()
+    // 系统原生的工具栏标签页（类似“系统偏好设置”）：图标 + 文字居中在标题栏。
+    controller.tabStyle = .toolbar
+    // AppKit defaults to a crossfade. Settings tabs should respond immediately.
+    controller.transitionOptions = []
+    controller.canPropagateSelectedChildViewControllerTitle = false
+    controller.addTabViewItem(makeTab(title: "快捷键", symbol: "command", content: shortcuts))
+    controller.addTabViewItem(makeTab(title: "通用", symbol: "gearshape", content: general))
+    return controller
+  }
+
+  func updateNSViewController(_ controller: NSTabViewController, context: Context) {
+    // Update the existing hosts so tab switches retain the forms and recorder controls.
+    (controller.tabViewItems[0].viewController as? NSHostingController<Shortcuts>)?.rootView = shortcuts
+    (controller.tabViewItems[1].viewController as? NSHostingController<General>)?.rootView = general
+  }
+
+  private func makeTab<Content: View>(
+    title: String,
+    symbol: String,
+    content: Content
+  ) -> NSTabViewItem {
+    let host = NSHostingController(rootView: content)
+    host.sizingOptions = []
+    let item = NSTabViewItem(viewController: host)
+    item.label = title
+    item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
+    return item
   }
 }

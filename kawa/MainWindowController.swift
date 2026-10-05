@@ -22,10 +22,12 @@ final class PreferencesWindowController: NSWindowController, NSWindowDelegate {
         backing: .buffered,
         defer: false
       )
-      window.title = "Kawa 设置"
+      window.title = "kawa-ng 设置"
       window.isReleasedWhenClosed = false
+      // 偏好设置式工具栏：标签项图标 + 文字居中展示。
+      window.toolbarStyle = .preference
       window.delegate = self
-      window.contentView = NSHostingView(rootView: PreferencesView(model: model))
+      window.contentViewController = NSHostingController(rootView: PreferencesView(model: model))
       window.center()
       self.window = window
     }

@@ -85,8 +85,11 @@ final class InputSourceManager: ObservableObject {
   }
 
   func refreshSources() {
-    let values = TISCreateInputSourceList(nil, false).takeRetainedValue() as NSArray
-    let inputSourceList = values as? [TISInputSource] ?? []
+    guard let inputSourceList = TISCreateInputSourceList(nil, false)?
+      .takeRetainedValue() as? [TISInputSource]
+    else {
+      return
+    }
 
     sources = inputSourceList
       .filter {
@@ -104,7 +107,14 @@ final class InputSourceManager: ObservableObject {
   func select(_ source: InputSource) {
     let result = TISSelectInputSource(source.tisInputSource)
     guard result == noErr else {
-      errorMessage = "无法切换到“\(source.name)”（错误码 \(result)）。"
+      let message = "无法切换到“\(source.name)”（错误码 \(result)）。"
+      // 设置窗口未打开时（例如通过全局快捷键触发），alert 不可见，直接弹出系统对话框。
+      if PreferencesWindowController.shared.window?.isVisible == true {
+        errorMessage = message
+      } else {
+        clearError()
+        presentErrorAlert(message)
+      }
       return
     }
 
@@ -124,13 +134,14 @@ final class InputSourceManager: ObservableObject {
     do {
       if enabled {
         try service.register()
-      } else {
+      } else if service.status == .enabled || service.status == .requiresApproval {
+        // 对未注册的服务调用 unregister 会抛错，先检查状态。
         try service.unregister()
       }
 
       launchesAtLogin = service.status == .enabled
       if enabled, service.status == .requiresApproval {
-        errorMessage = "请在“系统设置 → 通用 → 登录项”中允许 Kawa 登录时启动。"
+        errorMessage = "请在“系统设置 → 通用 → 登录项”中允许 kawa-ng 登录时启动。"
       }
     } catch {
       launchesAtLogin = service.status == .enabled
@@ -144,6 +155,16 @@ final class InputSourceManager: ObservableObject {
 
   func clearError() {
     errorMessage = nil
+  }
+
+  private func presentErrorAlert(_ message: String) {
+    let alert = NSAlert()
+    alert.alertStyle = .warning
+    alert.messageText = "操作未完成"
+    alert.informativeText = message
+    alert.addButton(withTitle: "好")
+    NSApp.activate(ignoringOtherApps: true)
+    alert.runModal()
   }
 
   private func refreshSelection() {

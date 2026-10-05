@@ -1,3 +1,11 @@
+## 2.1.0 (5 Oct 2026)
+
+* Rename the application to kawa-ng while preserving the bundle identifier and existing preferences.
+* Use native toolbar tabs in settings and switch panes without crossfade transitions.
+* Show input-source switching errors when settings are closed without repeating dismissed alerts.
+* Safely handle unavailable input-source lists and login-item registration states.
+* Update CI and release packaging for the renamed application.
+
 ## 2.0.0 (16 Aug 2026)
 
 * Add native Apple Silicon support.

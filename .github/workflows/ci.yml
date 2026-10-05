@@ -50,7 +50,7 @@ jobs:
       - name: Verify build product
         run: |
           set -euo pipefail
-          KAWA_APP_PATH="$KAWA_DERIVED_DATA/Build/Products/Debug/Kawa.app"
+          KAWA_APP_PATH="$KAWA_DERIVED_DATA/Build/Products/Debug/kawa-ng.app"
           test -d "$KAWA_APP_PATH"
           plutil -lint "$KAWA_APP_PATH/Contents/Info.plist"
-          test -x "$KAWA_APP_PATH/Contents/MacOS/Kawa"
+          test -x "$KAWA_APP_PATH/Contents/MacOS/kawa-ng"

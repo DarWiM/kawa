@@ -7,8 +7,8 @@ struct MenuBarLabel: View {
       .resizable()
       .scaledToFit()
       .frame(width: 18, height: 18)
-      .help("Kawa")
-      .accessibilityLabel("Kawa")
+      .help("kawa-ng")
+      .accessibilityLabel("kawa-ng")
   }
 }
 

@@ -59,7 +59,7 @@ jobs:
       - name: Package app
         run: |
           set -euo pipefail
-          KAWA_APP_PATH="$KAWA_DERIVED_DATA/Build/Products/Release/Kawa.app"
+          KAWA_APP_PATH="$KAWA_DERIVED_DATA/Build/Products/Release/kawa-ng.app"
           test -d "$KAWA_APP_PATH"
 
           /usr/bin/codesign --force --deep --sign - "$KAWA_APP_PATH"
@@ -78,7 +78,7 @@ jobs:
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v7
         with:
-          name: Kawa-${{ env.KAWA_VERSION }}-arm64
+          name: kawa-ng-${{ env.KAWA_VERSION }}-arm64
           path: |
             ${{ env.KAWA_RELEASE_DIR }}/Kawa-arm64.zip
             ${{ env.KAWA_RELEASE_DIR }}/Kawa-arm64.zip.sha256
@@ -91,8 +91,8 @@ jobs:
         run: |
           set -euo pipefail
           gh release create "$GITHUB_REF_NAME" \
-            "$KAWA_RELEASE_DIR/Kawa-arm64.zip#Kawa $KAWA_VERSION for Apple Silicon" \
+            "$KAWA_RELEASE_DIR/Kawa-arm64.zip#kawa-ng $KAWA_VERSION for Apple Silicon" \
             "$KAWA_RELEASE_DIR/Kawa-arm64.zip.sha256#SHA-256 checksum" \
             --verify-tag \
-            --title "Kawa $KAWA_VERSION" \
+            --title "kawa-ng $KAWA_VERSION" \
             --generate-notes

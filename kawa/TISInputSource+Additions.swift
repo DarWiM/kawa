@@ -23,15 +23,7 @@ extension TISInputSource {
   }
 
   var kawaIsSelectable: Bool {
-    if let value: Bool = kawaProperty(kTISPropertyInputSourceIsSelectCapable) {
-      return value
-    }
-
-    if let value: NSNumber = kawaProperty(kTISPropertyInputSourceIsSelectCapable) {
-      return value.boolValue
-    }
-
-    return false
+    kawaProperty(kTISPropertyInputSourceIsSelectCapable) ?? false
   }
 
   var kawaLanguages: [String] {
