@@ -1,6 +1,38 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Menu Bar Icon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Menu Bar Icon" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Значок в строке меню" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "菜单栏图标" } }
+      }
+    },
+    "Kawa Icon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Kawa Icon" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Значок Kawa" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "Kawa 图标" } }
+      }
+    },
+    "Current Input Source": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Current Input Source" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Текущая раскладка" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "当前输入法" } }
+      }
+    },
+    "Hidden": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Hidden" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Скрыть" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "隐藏" } }
+      }
+    },
     "Kawa — Settings": {
       "extractionState": "manual",
       "localizations": {

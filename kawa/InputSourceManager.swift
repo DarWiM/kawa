@@ -10,6 +10,7 @@ struct InputSource: Identifiable, Equatable {
   let name: String
   let languages: [String]
   let icon: NSImage?
+  let menuBarBadge: InputSourceBadge
 
   init?(tisInputSource: TISInputSource) {
     guard
@@ -24,6 +25,7 @@ struct InputSource: Identifiable, Equatable {
     self.name = name
     self.languages = tisInputSource.kawaLanguages
     self.icon = Self.loadIcon(from: tisInputSource.kawaIconURL)
+    self.menuBarBadge = InputSourceBadge(name: name, primaryLanguage: languages.first)
   }
 
   var shortcutName: KeyboardShortcuts.Name {
@@ -60,7 +62,11 @@ final class InputSourceManager: ObservableObject {
   @Published private(set) var selectedSourceID: String?
   @Published private(set) var launchesAtLogin = false
   @Published private(set) var errorMessage: String?
-  @Published private(set) var shortcutRevision = 0
+  @Published var menuBarIconMode = PermanentStorage.menuBarIconMode {
+    didSet {
+      PermanentStorage.menuBarIconMode = menuBarIconMode
+    }
+  }
   @Published var showsSwitchHUD: Bool {
     didSet {
       PermanentStorage.showsSwitchHUD = showsSwitchHUD
@@ -85,10 +91,6 @@ final class InputSourceManager: ObservableObject {
     launchesAtLogin = SMAppService.mainApp.status == .enabled
     refreshSources()
     observeInputSourceChanges()
-  }
-
-  var selectedSource: InputSource? {
-    sources.first { $0.id == selectedSourceID }
   }
 
   var hasConfiguredShortcuts: Bool {
@@ -158,10 +160,6 @@ final class InputSourceManager: ObservableObject {
       launchesAtLogin = service.status == .enabled
       errorMessage = error.localizedDescription
     }
-  }
-
-  func shortcutsDidChange() {
-    shortcutRevision &+= 1
   }
 
   func clearError() {

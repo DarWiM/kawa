@@ -4,6 +4,7 @@ enum PermanentStorage {
   private enum Key {
     static let showsSwitchHUD = "shows-switch-hud"
     static let interfaceLanguage = "interface-language"
+    static let menuBarIconMode = "menu-bar-icon-mode"
   }
 
   static var showsSwitchHUD: Bool {
@@ -16,6 +17,16 @@ enum PermanentStorage {
     }
     set {
       UserDefaults.standard.set(newValue, forKey: Key.showsSwitchHUD)
+    }
+  }
+
+  static var menuBarIconMode: MenuBarIconMode {
+    get {
+      UserDefaults.standard.string(forKey: Key.menuBarIconMode)
+        .flatMap(MenuBarIconMode.init(rawValue:)) ?? .kawa
+    }
+    set {
+      UserDefaults.standard.set(newValue.rawValue, forKey: Key.menuBarIconMode)
     }
   }
 

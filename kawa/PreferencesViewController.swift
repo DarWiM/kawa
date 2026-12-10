@@ -44,10 +44,7 @@ struct PreferencesView: View {
           SourceShortcutRow(
             source: source,
             allSources: model.sources,
-            text: model.text,
-            onChange: {
-              model.shortcutsDidChange()
-            }
+            text: model.text
           )
         }
       } header: {
@@ -75,6 +72,13 @@ struct PreferencesView: View {
         ) {
           ForEach(InterfaceLanguage.allCases, id: \.self) { language in
             Text(language.explicitName ?? model.text("System Default"))
+          }
+        }
+        .pickerStyle(.menu)
+
+        Picker(model.text("Menu Bar Icon"), selection: $model.menuBarIconMode) {
+          ForEach(MenuBarIconMode.allCases, id: \.self) { mode in
+            Text(model.text(mode.titleKey)).tag(mode)
           }
         }
         .pickerStyle(.menu)

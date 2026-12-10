@@ -1,35 +1,35 @@
 import AppKit
-import SwiftUI
 
+@main
 @MainActor
 final class ApplicationDelegate: NSObject, NSApplicationDelegate {
-  func applicationDidFinishLaunching(_ notification: Notification) {
-    guard LaunchPresentation.opensSettings(for: NSAppleEventManager.shared().currentAppleEvent) else {
-      return
-    }
+  private var statusBar: StatusBarController?
 
-    DispatchQueue.main.async {
-      PreferencesWindowController.shared.show(model: .shared)
+  static func main() {
+    let app = NSApplication.shared
+    let delegate = ApplicationDelegate()
+    app.delegate = delegate
+    withExtendedLifetime(delegate) {
+      app.run()
+    }
+  }
+
+  func applicationDidFinishLaunching(_ notification: Notification) {
+    let shouldShowSettings = LaunchPresentation.opensSettings(
+      for: NSAppleEventManager.shared().currentAppleEvent
+    )
+    let model = InputSourceManager.shared
+    statusBar = StatusBarController(model: model)
+
+    if shouldShowSettings {
+      DispatchQueue.main.async {
+        PreferencesWindowController.shared.show(model: model)
+      }
     }
   }
 
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
     PreferencesWindowController.shared.show(model: .shared)
     return false
-  }
-}
-
-@main
-struct KawaApp: App {
-  @NSApplicationDelegateAdaptor(ApplicationDelegate.self) private var applicationDelegate
-  @StateObject private var inputSources = InputSourceManager.shared
-
-  var body: some Scene {
-    MenuBarExtra {
-      MenuBarContentView(model: inputSources)
-    } label: {
-      MenuBarLabel()
-    }
-    .menuBarExtraStyle(.menu)
   }
 }

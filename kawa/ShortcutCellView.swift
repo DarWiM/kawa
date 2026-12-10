@@ -5,7 +5,6 @@ struct SourceShortcutRow: View {
   let source: InputSource
   let allSources: [InputSource]
   let text: InterfaceText
-  let onChange: () -> Void
 
   var body: some View {
     HStack(spacing: 12) {
@@ -24,9 +23,7 @@ struct SourceShortcutRow: View {
 
       Spacer(minLength: 20)
 
-      KeyboardShortcuts.Recorder(for: source.shortcutName) { _ in
-        onChange()
-      }
+      KeyboardShortcuts.Recorder(for: source.shortcutName)
       .shortcutValidation { shortcut in
         if let conflict = allSources.first(where: {
           $0.id != source.id && KeyboardShortcuts.getShortcut(for: $0.shortcutName) == shortcut
