@@ -1,0 +1,102 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish Apple Silicon prerelease
+    runs-on: macos-26
+    timeout-minutes: 25
+    env:
+      KAWA_DERIVED_DATA: ${{ runner.temp }}/KawaDerivedData
+      KAWA_RELEASE_DIR: ${{ runner.temp }}/KawaRelease
+
+    steps:
+      - name: Checkout tagged source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Verify tag and prepare release notes
+        run: |
+          set -euo pipefail
+          version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' kawa/Info.plist)
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "Release tag $GITHUB_REF_NAME must match app version v$version." >&2
+            exit 1
+          fi
+
+          mkdir -p "$KAWA_RELEASE_DIR"
+          notes="$KAWA_RELEASE_DIR/changelog.md"
+          awk -v version="$version" '
+            /^## / { if (found) exit; found = ($2 == version); next }
+            found { print }
+          ' CHANGELOG.md > "$notes"
+          if ! grep -q '[^[:space:]]' "$notes"; then
+            echo "Missing release notes for $version in CHANGELOG.md." >&2
+            exit 1
+          fi
+
+          {
+            printf '%s\n\n' 'Apple Silicon only · macOS 14 or later. This build is ad hoc signed, not Developer ID signed or notarized.'
+            printf '%s\n\n' 'See the [installation instructions](https://github.com/DarWiM/kawa#install) before opening the app.'
+            cat "$notes"
+          } > "$KAWA_RELEASE_DIR/release-notes.md"
+
+      - name: Build Release app without a developer certificate
+        run: |
+          set -euo pipefail
+          xcodebuild -quiet \
+            -project kawa.xcodeproj \
+            -scheme kawa \
+            -configuration Release \
+            -sdk macosx \
+            -arch arm64 \
+            -derivedDataPath "$KAWA_DERIVED_DATA" \
+            -disableAutomaticPackageResolution \
+            CODE_SIGN_IDENTITY=- \
+            build
+
+      - name: Package and verify the app
+        run: |
+          set -euo pipefail
+          app="$KAWA_DERIVED_DATA/Build/Products/Release/Kawa.app"
+          plutil -lint "$app/Contents/Info.plist"
+          test "$(lipo -archs "$app/Contents/MacOS/Kawa")" = arm64
+          test "v$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = "$GITHUB_REF_NAME"
+          codesign --verify --deep --strict "$app"
+          signature=$(codesign -d --verbose=2 "$app" 2>&1)
+          grep -qx 'Signature=adhoc' <<< "$signature"
+
+          staging="$KAWA_RELEASE_DIR/staging"
+          mkdir -p "$staging"
+          ditto "$app" "$staging/Kawa.app"
+          cp LICENSE "$staging/LICENSE-Kawa.txt"
+          cp "$KAWA_DERIVED_DATA/SourcePackages/checkouts/KeyboardShortcuts/LICENSE" "$staging/LICENSE-KeyboardShortcuts.txt"
+          ditto -c -k --sequesterRsrc "$staging" "$KAWA_RELEASE_DIR/Kawa-arm64.zip"
+          cd "$KAWA_RELEASE_DIR"
+          unzip -tq Kawa-arm64.zip
+          shasum -a 256 Kawa-arm64.zip > Kawa-arm64.zip.sha256
+
+      - name: Publish GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "$GITHUB_REF_NAME" \
+            "$KAWA_RELEASE_DIR/Kawa-arm64.zip" \
+            "$KAWA_RELEASE_DIR/Kawa-arm64.zip.sha256" \
+            --verify-tag \
+            --prerelease \
+            --title "Kawa ${GITHUB_REF_NAME#v} for Apple Silicon" \
+            --notes-file "$KAWA_RELEASE_DIR/release-notes.md"

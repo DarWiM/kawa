@@ -2,11 +2,21 @@
 
 # Kawa
 
+[![Apple Silicon build status](https://github.com/DarWiM/kawa/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/DarWiM/kawa/actions/workflows/ci.yml?query=branch%3Amaster)
+
 A macOS input source switcher with user-defined shortcuts.
 
 This Apple Silicon fork is based on [Akelio-zhang/kawa-ng 2.1.0](https://github.com/Akelio-zhang/kawa-ng/tree/v2.1.0), which continues [Hyunje Jun's original Kawa](https://github.com/hatashiro/kawa).
 
-This fork is distributed as source code for now. See [CHANGELOG.md](CHANGELOG.md) for what changed here and the releases inherited from upstream.
+See [CHANGELOG.md](CHANGELOG.md) for what changed here and the releases inherited from upstream.
+
+## Install
+
+Kawa requires an **Apple Silicon Mac with macOS 14 or later**. When a build is available in [GitHub Releases](https://github.com/DarWiM/kawa/releases), download `Kawa-arm64.zip`, extract it, and move `Kawa.app` to Applications. The accompanying `Kawa-arm64.zip.sha256` records the archive checksum.
+
+These prereleases are ad hoc signed, **not Developer ID signed or notarized**. If macOS blocks the first launch, check that the download came from this repository. If you choose to trust it, follow [Apple's instructions to approve this app](https://support.apple.com/guide/mac-help/mh40617/mac) in **System Settings → Privacy & Security → Open Anyway** after attempting to open it.
+
+If the original Kawa is already installed, avoid replacing it by accident. Quit it before trying the fork if both use the same keyboard shortcuts.
 
 ## What this fork adds
 
@@ -55,7 +65,7 @@ xcodebuild \
   build
 ```
 
-Open `build/Local/Build/Products/Release/Kawa.app`. This is a local build, not a notarized distribution. The [CI workflow](.github/workflows/ci.yml) builds and checks the Apple Silicon app without publishing a binary.
+Open `build/Local/Build/Products/Release/Kawa.app`. The [CI workflow](.github/workflows/ci.yml) checks Debug builds. The [release workflow](.github/workflows/release.yml) builds, verifies, and publishes an Apple Silicon prerelease when a `v` tag matches the app version and its changelog entry.
 
 ## Sources and credits
 
@@ -64,7 +74,7 @@ Open `build/Local/Build/Products/Release/Kawa.app`. This is a local build, not a
 | [Kawa by Hyunje Jun](https://github.com/hatashiro/kawa) | The original input-source switcher and the MIT-licensed code inherited through kawa-ng. |
 | [Akelio-zhang/kawa-ng 2.1.0, commit `06fcbd9`](https://github.com/Akelio-zhang/kawa-ng/commit/06fcbd931a16e734a888ea06b5db40cffd7ffef7) | The direct code base: Apple Silicon support, SwiftUI settings, input switching, global shortcuts, and the switching indicator. |
 | [KeyboardShortcuts 3.1.0 by Sindre Sorhus and contributors](https://github.com/sindresorhus/KeyboardShortcuts/releases/tag/3.1.0) | The Swift package for recording and registering global shortcuts. The [macOS 26/27 recorder fix](https://github.com/sindresorhus/KeyboardShortcuts/commit/df7b7ce53a2cfa4434513411f24972dd5ae0b50d), reported in [#241](https://github.com/sindresorhus/KeyboardShortcuts/issues/241), comes from that release. |
-| [This fork](CHANGELOG.md#unreleased--this-fork) | Localization, text input-source labels, hiding and restoring the menu bar item, opening settings on demand, adaptive window height, and quitting from settings were implemented on top of kawa-ng. |
+| [This fork](CHANGELOG.md#220--this-fork) | Localization, text input-source labels, hiding and restoring the menu bar item, opening settings on demand, adaptive window height, and quitting from settings were implemented on top of kawa-ng. |
 
 The following forks were evaluated but not merged: [bencasper's universal build](https://github.com/hatashiro/kawa/pull/37), [synthdnb's SwiftPM migration](https://github.com/synthdnb/kawa/commit/a6e8c2a), [real-michael-zhou's launch and hotkey changes](https://github.com/real-michael-zhou/kawa/commit/0ad7231), and [edwardez's CJKV workaround](https://github.com/edwardez/kawa/releases/tag/v2.0.0). [Kawa Modern](https://github.com/ghotriw/kawa-modern) was a visual reference, not a code source.
 

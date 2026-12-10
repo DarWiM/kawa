@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — this fork
+## 2.2.0 — this fork
 
 ### Added
 
