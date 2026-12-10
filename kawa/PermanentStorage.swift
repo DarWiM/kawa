@@ -3,7 +3,6 @@ import Foundation
 enum PermanentStorage {
   private enum Key {
     static let showsSwitchHUD = "shows-switch-hud"
-    static let hasCompletedOnboarding = "has-completed-onboarding"
     static let interfaceLanguage = "interface-language"
   }
 
@@ -17,15 +16,6 @@ enum PermanentStorage {
     }
     set {
       UserDefaults.standard.set(newValue, forKey: Key.showsSwitchHUD)
-    }
-  }
-
-  static var hasCompletedOnboarding: Bool {
-    get {
-      UserDefaults.standard.bool(forKey: Key.hasCompletedOnboarding)
-    }
-    set {
-      UserDefaults.standard.set(newValue, forKey: Key.hasCompletedOnboarding)
     }
   }
 

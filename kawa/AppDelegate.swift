@@ -4,17 +4,18 @@ import SwiftUI
 @MainActor
 final class ApplicationDelegate: NSObject, NSApplicationDelegate {
   func applicationDidFinishLaunching(_ notification: Notification) {
-    let shouldShowSettings = CommandLine.arguments.contains("--show-settings")
-      || !PermanentStorage.hasCompletedOnboarding
-
-    guard shouldShowSettings else {
+    guard LaunchPresentation.opensSettings(for: NSAppleEventManager.shared().currentAppleEvent) else {
       return
     }
 
-    PermanentStorage.hasCompletedOnboarding = true
     DispatchQueue.main.async {
       PreferencesWindowController.shared.show(model: .shared)
     }
+  }
+
+  func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+    PreferencesWindowController.shared.show(model: .shared)
+    return false
   }
 }
 
