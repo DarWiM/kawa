@@ -4,6 +4,7 @@ enum PermanentStorage {
   private enum Key {
     static let showsSwitchHUD = "shows-switch-hud"
     static let hasCompletedOnboarding = "has-completed-onboarding"
+    static let interfaceLanguage = "interface-language"
   }
 
   static var showsSwitchHUD: Bool {
@@ -25,6 +26,16 @@ enum PermanentStorage {
     }
     set {
       UserDefaults.standard.set(newValue, forKey: Key.hasCompletedOnboarding)
+    }
+  }
+
+  static var interfaceLanguage: InterfaceLanguage {
+    get {
+      UserDefaults.standard.string(forKey: Key.interfaceLanguage)
+        .flatMap(InterfaceLanguage.init(rawValue:)) ?? .system
+    }
+    set {
+      UserDefaults.standard.set(newValue.rawValue, forKey: Key.interfaceLanguage)
     }
   }
 }

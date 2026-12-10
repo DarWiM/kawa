@@ -5,9 +5,9 @@ struct MenuBarContentView: View {
   @ObservedObject var model: InputSourceManager
 
   var body: some View {
-    Section("输入法") {
+    Section(model.text("Input Sources")) {
       if model.sources.isEmpty {
-        Text("未找到可切换的输入法")
+        Text(model.text("No selectable input sources found"))
       } else {
         ForEach(model.sources) { source in
           Button {
@@ -26,23 +26,23 @@ struct MenuBarContentView: View {
     }
 
     if !model.hasConfiguredShortcuts {
-      Text("尚未设置全局快捷键")
+      Text(model.text("No global shortcuts set"))
     }
 
     Divider()
 
-    Button("设置…") {
+    Button(model.text("Settings…")) {
       PreferencesWindowController.shared.show(model: model)
     }
     .keyboardShortcut(",", modifiers: .command)
 
-    Button("刷新输入法列表") {
+    Button(model.text("Refresh Input Sources")) {
       model.refreshSources()
     }
 
     Divider()
 
-    Button("退出 kawa-ng") {
+    Button(model.text("Quit Kawa")) {
       NSApp.terminate(nil)
     }
     .keyboardShortcut("q", modifiers: .command)

@@ -4,6 +4,7 @@ import SwiftUI
 struct SourceShortcutRow: View {
   let source: InputSource
   let allSources: [InputSource]
+  let text: InterfaceText
   let onChange: () -> Void
 
   var body: some View {
@@ -30,7 +31,7 @@ struct SourceShortcutRow: View {
         if let conflict = allSources.first(where: {
           $0.id != source.id && KeyboardShortcuts.getShortcut(for: $0.shortcutName) == shortcut
         }) {
-          return .disallow(reason: "该快捷键已用于“\(conflict.name)”。")
+          return .disallow(reason: String(format: text("This shortcut is already used for “%@”."), conflict.name))
         }
 
         return .allow

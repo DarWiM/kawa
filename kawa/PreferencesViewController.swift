@@ -3,12 +3,20 @@ import SwiftUI
 
 struct PreferencesView: View {
   @ObservedObject var model: InputSourceManager
+  @State private var didChooseLanguage = false
 
   var body: some View {
-    PreferencesTabs(shortcuts: shortcutsPane, general: generalPane)
+    PreferencesTabs(
+      shortcuts: shortcutsPane,
+      general: generalPane,
+      shortcutsTitle: model.text("Shortcuts"),
+      generalTitle: model.text("General"),
+      initialTab: didChooseLanguage ? 1 : 0
+    )
+      .id(model.interfaceLanguage)
       .frame(width: 560, height: 420)
     .alert(
-      "操作未完成",
+      model.text("Could Not Complete the Action"),
       isPresented: Binding(
         get: { model.errorMessage != nil },
         set: { isPresented in
@@ -18,11 +26,14 @@ struct PreferencesView: View {
         }
       )
     ) {
-      Button("好") {
+      Button(model.text("OK")) {
         model.clearError()
       }
     } message: {
-      Text(model.errorMessage ?? "未知错误")
+      Text(model.errorMessage ?? model.text("Unknown error"))
+    }
+    .onChange(of: model.interfaceLanguage) {
+      PreferencesWindowController.shared.window?.title = model.text("Kawa — Settings")
     }
   }
 
@@ -33,15 +44,16 @@ struct PreferencesView: View {
           SourceShortcutRow(
             source: source,
             allSources: model.sources,
+            text: model.text,
             onChange: {
               model.shortcutsDidChange()
             }
           )
         }
       } header: {
-        Text("为常用输入法分别设置全局快捷键")
+        Text(model.text("Set a global shortcut for each input source"))
       } footer: {
-        Text("快捷键在其他应用位于前台时同样有效，且不需要辅助功能权限。")
+        Text(model.text("Shortcuts work in other apps without Accessibility permission."))
       }
     }
     .formStyle(.grouped)
@@ -50,9 +62,27 @@ struct PreferencesView: View {
 
   private var generalPane: some View {
     Form {
-      Section("启动") {
+      Section(model.text("Appearance")) {
+        Picker(
+          model.text("Interface Language"),
+          selection: Binding(
+            get: { model.interfaceLanguage },
+            set: { language in
+              didChooseLanguage = true
+              model.interfaceLanguage = language
+            }
+          )
+        ) {
+          ForEach(InterfaceLanguage.allCases, id: \.self) { language in
+            Text(language.explicitName ?? model.text("System Default"))
+          }
+        }
+        .pickerStyle(.menu)
+      }
+
+      Section(model.text("Startup")) {
         Toggle(
-          "登录时启动 kawa-ng",
+          model.text("Launch at Login"),
           isOn: Binding(
             get: { model.launchesAtLogin },
             set: { enabled in
@@ -62,15 +92,15 @@ struct PreferencesView: View {
         )
       }
 
-      Section("切换反馈") {
-        Toggle("显示输入法切换提示", isOn: $model.showsSwitchHUD)
-        Text("提示不会抢占键盘焦点，并会在短暂停留后自动消失。")
+      Section(model.text("Switching Feedback")) {
+        Toggle(model.text("Show Input Source Overlay"), isOn: $model.showsSwitchHUD)
+        Text(model.text("The overlay disappears automatically without taking keyboard focus."))
           .font(.caption)
           .foregroundStyle(.secondary)
       }
 
       Section {
-        Button("刷新输入法列表") {
+        Button(model.text("Refresh Input Sources")) {
           model.refreshSources()
         }
       }
@@ -83,6 +113,9 @@ struct PreferencesView: View {
 private struct PreferencesTabs<Shortcuts: View, General: View>: NSViewControllerRepresentable {
   let shortcuts: Shortcuts
   let general: General
+  let shortcutsTitle: String
+  let generalTitle: String
+  let initialTab: Int
 
   func makeNSViewController(context: Context) -> NSTabViewController {
     let controller = NSTabViewController()
@@ -91,8 +124,9 @@ private struct PreferencesTabs<Shortcuts: View, General: View>: NSViewController
     // AppKit defaults to a crossfade. Settings tabs should respond immediately.
     controller.transitionOptions = []
     controller.canPropagateSelectedChildViewControllerTitle = false
-    controller.addTabViewItem(makeTab(title: "快捷键", symbol: "command", content: shortcuts))
-    controller.addTabViewItem(makeTab(title: "通用", symbol: "gearshape", content: general))
+    controller.addTabViewItem(makeTab(title: shortcutsTitle, symbol: "command", content: shortcuts))
+    controller.addTabViewItem(makeTab(title: generalTitle, symbol: "gearshape", content: general))
+    controller.selectedTabViewItemIndex = initialTab
     return controller
   }
 

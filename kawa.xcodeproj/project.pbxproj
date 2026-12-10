@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		A00000000000000000000003 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000002 /* KeyboardShortcuts */; };
+		A00000000000000000000004 /* InterfaceLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000005 /* InterfaceLanguage.swift */; };
+		A00000000000000000000006 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000007 /* Localizable.xcstrings */; };
 		CC1FEF6F1B685FD3005E9BC8 /* ShortcutCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC1FEF6E1B685FD3005E9BC8 /* ShortcutCellView.swift */; };
 		CC4065BE1B6D334B000E1E87 /* PermanentStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC4065BD1B6D334B000E1E87 /* PermanentStorage.swift */; };
 		CC4181681B6CB3CB007DA794 /* PreferencesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC4181671B6CB3CB007DA794 /* PreferencesViewController.swift */; };
@@ -21,6 +23,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		A00000000000000000000005 /* InterfaceLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterfaceLanguage.swift; sourceTree = "<group>"; };
+		A00000000000000000000007 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		CC1FEF6E1B685FD3005E9BC8 /* ShortcutCellView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShortcutCellView.swift; sourceTree = "<group>"; };
 		CC4065BD1B6D334B000E1E87 /* PermanentStorage.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PermanentStorage.swift; sourceTree = "<group>"; };
 		CC4181671B6CB3CB007DA794 /* PreferencesViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PreferencesViewController.swift; sourceTree = "<group>"; };
@@ -67,6 +71,7 @@
 			isa = PBXGroup;
 			children = (
 				CC6D8ECD1B654099005682C0 /* AppDelegate.swift */,
+				A00000000000000000000005 /* InterfaceLanguage.swift */,
 				CC69E0791B6646B200A92F58 /* StatusBar.swift */,
 				CC4065BD1B6D334B000E1E87 /* PermanentStorage.swift */,
 				CC69E0751B663E1E00A92F58 /* MainWindowController.swift */,
@@ -85,6 +90,7 @@
 			children = (
 				EE92E8FC1F6CC98E00559B7C /* TISInputSource+Additions.swift */,
 				CC6D8ECC1B654099005682C0 /* Info.plist */,
+				A00000000000000000000007 /* Localizable.xcstrings */,
 			);
 			name = "Supporting Files";
 			sourceTree = "<group>";
@@ -134,6 +140,8 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				ru,
+				"zh-Hans",
 			);
 			mainGroup = CC6D8EBF1B654099005682C0;
 			packageReferences = (
@@ -154,6 +162,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				CC6D8ED21B654099005682C0 /* Images.xcassets in Resources */,
+				A00000000000000000000006 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -165,6 +174,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				CC1FEF6F1B685FD3005E9BC8 /* ShortcutCellView.swift in Sources */,
+				A00000000000000000000004 /* InterfaceLanguage.swift in Sources */,
 				CC4181681B6CB3CB007DA794 /* PreferencesViewController.swift in Sources */,
 				CC69E07A1B6646B200A92F58 /* StatusBar.swift in Sources */,
 				CC69E0761B663E1E00A92F58 /* MainWindowController.swift in Sources */,
