@@ -32,4 +32,8 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate {
     PreferencesWindowController.shared.show(model: .shared)
     return false
   }
+
+  func applicationDidChangeScreenParameters(_ notification: Notification) {
+    PreferencesWindowController.shared.screenLayoutDidChange()
+  }
 }

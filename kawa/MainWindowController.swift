@@ -5,6 +5,10 @@ import SwiftUI
 final class PreferencesWindowController: NSWindowController, NSWindowDelegate {
   static let shared = PreferencesWindowController()
 
+  private var preferredContentHeight: CGFloat?
+  private var gripDrag: (frame: NSRect, pointerY: CGFloat)?
+  private var resizeScheduled = false
+
   private init() {
     super.init(window: nil)
   }
@@ -15,10 +19,11 @@ final class PreferencesWindowController: NSWindowController, NSWindowDelegate {
   }
 
   func show(model: InputSourceManager) {
-    if window == nil {
+    let isFirstPresentation = window == nil
+    if isFirstPresentation {
       let window = NSWindow(
-        contentRect: NSRect(x: 0, y: 0, width: 560, height: 420),
-        styleMask: [.titled, .closable, .miniaturizable],
+        contentRect: NSRect(x: 0, y: 0, width: PreferencesSizing.width, height: 420),
+        styleMask: [.titled, .closable],
         backing: .buffered,
         defer: false
       )
@@ -27,14 +32,83 @@ final class PreferencesWindowController: NSWindowController, NSWindowDelegate {
       // 偏好设置式工具栏：标签项图标 + 文字居中展示。
       window.toolbarStyle = .preference
       window.delegate = self
-      window.contentViewController = NSHostingController(rootView: PreferencesView(model: model))
-      window.center()
+      let host = NSHostingController(rootView: PreferencesView(model: model) { [weak self] height in
+        self?.preferredContentHeight = height
+        self?.screenLayoutDidChange()
+      })
+      host.sizingOptions = []
+      window.contentViewController = host
       self.window = window
     }
 
+    resizeToContent()
+    if isFirstPresentation {
+      window?.center()
+    }
     showWindow(nil)
     window?.makeKeyAndOrderFront(nil)
     NSApp.activate(ignoringOtherApps: true)
+  }
+
+  func beginGripDrag(at pointerY: CGFloat) {
+    guard let window else { return }
+    gripDrag = (window.frame, pointerY)
+  }
+
+  func moveGrip(to pointerY: CGFloat) {
+    guard let window, let gripDrag, let screen = window.screen else { return }
+    let minimumContent = NSRect(x: 0, y: 0, width: PreferencesSizing.width, height: PreferencesSizing.minimumHeight)
+    let minimum = window.frameRect(forContentRect: minimumContent).height
+    let target = PreferencesSizing.draggedFrame(
+      initial: gripDrag.frame,
+      delta: gripDrag.pointerY - pointerY,
+      minimumFrameHeight: minimum,
+      visibleScreen: screen.visibleFrame
+    )
+    if target != window.frame {
+      window.setFrame(target, display: true)
+    }
+  }
+
+  func endGripDrag() {
+    let initialHeight = gripDrag?.frame.height
+    gripDrag = nil
+    if let window, let initialHeight, window.frame.height != initialHeight {
+      PermanentStorage.maximumPreferencesHeight = window.contentRect(forFrameRect: window.frame).height
+    }
+    screenLayoutDidChange()
+  }
+
+  func windowDidChangeScreen(_ notification: Notification) {
+    screenLayoutDidChange()
+  }
+
+  func screenLayoutDidChange() {
+    guard !resizeScheduled else { return }
+    resizeScheduled = true
+    DispatchQueue.main.async { [weak self] in
+      guard let self else { return }
+      self.resizeScheduled = false
+      self.resizeToContent()
+    }
+  }
+
+  private func resizeToContent() {
+    guard let window, gripDrag == nil, let screen = window.screen ?? NSScreen.main else { return }
+    let frame = window.frame
+    let contentHeight = window.contentRect(forFrameRect: frame).height
+    let chrome = frame.height - contentHeight
+    let visible = screen.visibleFrame
+    let target = PreferencesSizing.frame(
+      current: frame,
+      measuredHeight: preferredContentHeight ?? contentHeight,
+      maximumHeight: PermanentStorage.maximumPreferencesHeight,
+      chrome: chrome,
+      visibleScreen: visible
+    )
+    if target != frame {
+      window.setFrame(target, display: true)
+    }
   }
 }
 

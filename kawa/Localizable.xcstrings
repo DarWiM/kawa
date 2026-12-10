@@ -1,6 +1,14 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Drag to set the maximum window height": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Drag to set the maximum window height" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Потяните, чтобы задать максимальную высоту" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "拖动以设置窗口的最大高度" } }
+      }
+    },
     "Menu Bar Icon": {
       "extractionState": "manual",
       "localizations": {

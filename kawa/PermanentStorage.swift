@@ -5,6 +5,7 @@ enum PermanentStorage {
     static let showsSwitchHUD = "shows-switch-hud"
     static let interfaceLanguage = "interface-language"
     static let menuBarIconMode = "menu-bar-icon-mode"
+    static let maximumPreferencesHeight = "maximum-preferences-height"
   }
 
   static var showsSwitchHUD: Bool {
@@ -37,6 +38,17 @@ enum PermanentStorage {
     }
     set {
       UserDefaults.standard.set(newValue.rawValue, forKey: Key.interfaceLanguage)
+    }
+  }
+
+  static var maximumPreferencesHeight: CGFloat {
+    get {
+      let saved = UserDefaults.standard.object(forKey: Key.maximumPreferencesHeight) as? Double
+      return saved.map { max(PreferencesSizing.minimumHeight, CGFloat($0)) }
+        ?? PreferencesSizing.defaultMaximumHeight
+    }
+    set {
+      UserDefaults.standard.set(Double(newValue), forKey: Key.maximumPreferencesHeight)
     }
   }
 }
