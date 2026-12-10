@@ -17,15 +17,17 @@ jobs:
     name: Build and publish Apple Silicon prerelease
     runs-on: macos-26
     timeout-minutes: 25
-    env:
-      KAWA_DERIVED_DATA: ${{ runner.temp }}/KawaDerivedData
-      KAWA_RELEASE_DIR: ${{ runner.temp }}/KawaRelease
-
     steps:
       - name: Checkout tagged source
         uses: actions/checkout@v6
         with:
           persist-credentials: false
+
+      - name: Configure build paths
+        run: |
+          set -euo pipefail
+          printf 'KAWA_DERIVED_DATA=%s/KawaDerivedData\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+          printf 'KAWA_RELEASE_DIR=%s/KawaRelease\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
 
       - name: Verify tag and prepare release notes
         run: |
