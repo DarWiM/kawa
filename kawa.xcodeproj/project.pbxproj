@@ -35,7 +35,7 @@
 		CC69E0751B663E1E00A92F58 /* MainWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MainWindowController.swift; sourceTree = "<group>"; };
 		CC69E0771B66415300A92F58 /* ShortcutViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShortcutViewController.swift; sourceTree = "<group>"; };
 		CC69E0791B6646B200A92F58 /* StatusBar.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StatusBar.swift; sourceTree = "<group>"; };
-		CC6D8EC81B654099005682C0 /* kawa-ng.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "kawa-ng.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		CC6D8EC81B654099005682C0 /* Kawa.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Kawa.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CC6D8ECC1B654099005682C0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		CC6D8ECD1B654099005682C0 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		CC6D8ED11B654099005682C0 /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Images.xcassets; sourceTree = "<group>"; };
@@ -66,7 +66,7 @@
 		CC6D8EC91B654099005682C0 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				CC6D8EC81B654099005682C0 /* kawa-ng.app */,
+				CC6D8EC81B654099005682C0 /* Kawa.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -121,7 +121,7 @@
 				A00000000000000000000002 /* KeyboardShortcuts */,
 			);
 			productName = kawa;
-			productReference = CC6D8EC81B654099005682C0 /* kawa-ng.app */;
+			productReference = CC6D8EC81B654099005682C0 /* Kawa.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -334,8 +334,8 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = net.noraesae.Kawa;
-				PRODUCT_NAME = "kawa-ng";
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.darwim.kawa;
+				PRODUCT_NAME = Kawa;
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
 			};
@@ -352,8 +352,8 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = net.noraesae.Kawa;
-				PRODUCT_NAME = "kawa-ng";
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.darwim.kawa;
+				PRODUCT_NAME = Kawa;
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
 			};

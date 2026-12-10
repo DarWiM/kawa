@@ -18,7 +18,6 @@ DerivedData
 *.xcuserstate
 /kawa.xcarchive
 Kawa.app
-kawa-ng.app
 .DS_Store
 
 *.xcresult

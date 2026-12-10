@@ -44,13 +44,15 @@ jobs:
             -sdk macosx \
             -arch arm64 \
             -derivedDataPath "$KAWA_DERIVED_DATA" \
+            -disableAutomaticPackageResolution \
             CODE_SIGNING_ALLOWED=NO \
             build
 
       - name: Verify build product
         run: |
           set -euo pipefail
-          KAWA_APP_PATH="$KAWA_DERIVED_DATA/Build/Products/Debug/kawa-ng.app"
+          KAWA_APP_PATH="$KAWA_DERIVED_DATA/Build/Products/Debug/Kawa.app"
           test -d "$KAWA_APP_PATH"
           plutil -lint "$KAWA_APP_PATH/Contents/Info.plist"
-          test -x "$KAWA_APP_PATH/Contents/MacOS/kawa-ng"
+          test -x "$KAWA_APP_PATH/Contents/MacOS/Kawa"
+          test "$(lipo -archs "$KAWA_APP_PATH/Contents/MacOS/Kawa")" = arm64
