@@ -1,3 +1,31 @@
+# Changelog
+
+## Unreleased — this fork
+
+### Added
+
+- Add an in-app language picker for System Default, English, Russian, and Simplified Chinese. Apply the selection immediately and save it for the next launch. Use English when none of the system's preferred languages is supported.
+- Use plain Russian terminology for key combinations, appearance, and the app language.
+- Add three saved menu bar modes: Kawa icon, current input-source label, and hidden. Show language codes such as `EN` and `RU`, with the input-source name for layouts that share a language or lack a code.
+- Let users remove the item by holding `⌘` and dragging it out of the menu bar. Save **Hidden** without quitting Kawa or disabling its shortcuts.
+- Add a **Quit Kawa** button to both settings tabs, usable even when the menu bar item is hidden.
+
+### Changed
+
+- Show settings on every manual open, including when the app is already running or its item is hidden. Keep launch at login silent.
+- Fit the height to the active settings tab and keep the width fixed. Save the maximum height when the user drags the labeled bottom strip, allow longer content to scroll, and fit on smaller displays without changing the saved limit.
+- Ship the fork under the name **Kawa** with its own settings, separate from the original Kawa and upstream kawa-ng.
+
+### Fixed
+
+- Use [KeyboardShortcuts 3.1.0](https://github.com/sindresorhus/KeyboardShortcuts/releases/tag/3.1.0) for the [shortcut recorder fix on macOS 26/27](https://github.com/sindresorhus/KeyboardShortcuts/issues/241).
+- Set the settings window width before presenting it so it does not open collapsed.
+- Identify the active layout by text even when macOS supplies no per-layout icon, rather than showing the same keyboard icon for different layouts.
+
+## Inherited releases
+
+The entries below are from [kawa-ng](https://github.com/Akelio-zhang/kawa-ng) and [Kawa](https://github.com/hatashiro/kawa).
+
 ## 2.1.0 (5 Oct 2026)
 
 * Rename the application to kawa-ng while preserving the bundle identifier and existing preferences.

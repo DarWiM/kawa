@@ -1,123 +1,75 @@
-# kawa-ng
+![Kawa logo](resource/png/logo.png)
 
-[![CI](https://github.com/Akelio-zhang/kawa-ng/actions/workflows/ci.yml/badge.svg)](https://github.com/Akelio-zhang/kawa-ng/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/github/license/Akelio-zhang/kawa-ng)](LICENSE)
-[![GitHub Release](https://img.shields.io/github/v/release/Akelio-zhang/kawa-ng?display_name=tag&sort=semver)](https://github.com/Akelio-zhang/kawa-ng/releases)
+# Kawa
 
-kawa-ng 是一个驻留在 macOS 菜单栏的输入法快速切换工具。它可以为中文、英文、日文等已启用的输入法分别设置全局快捷键，并支持从菜单中直接切换输入法。
+A macOS input source switcher with user-defined shortcuts.
 
-当前版本为 **2.1.0**，由原 Kawa 项目现代化改造而来，面向 Apple Silicon 和较新的 macOS 开发环境。
+This Apple Silicon fork is based on [Akelio-zhang/kawa-ng 2.1.0](https://github.com/Akelio-zhang/kawa-ng/tree/v2.1.0), which continues [Hyunje Jun's original Kawa](https://github.com/hatashiro/kawa).
 
-## 下载
+This fork is distributed as source code for now. See [CHANGELOG.md](CHANGELOG.md) for what changed here and the releases inherited from upstream.
 
-[**直接下载最新版 kawa-ng（Apple Silicon）**](https://github.com/Akelio-zhang/kawa-ng/releases/latest/download/Kawa-arm64.zip)
+## What this fork adds
 
-也可以前往 [GitHub Releases](https://github.com/Akelio-zhang/kawa-ng/releases) 查看历史版本及对应的 SHA-256 校验文件。
+| Feature | Behavior |
+| --- | --- |
+| Interface language | **System Default**, **English**, **Русский**, or **简体中文**. The choice applies to Kawa's interface immediately; macOS still supplies the names of the input sources. Unsupported system languages fall back to English. |
+| Menu bar display | Show the Kawa icon, show the current input source as a label such as **EN** or **RU**, or hide the item. When several layouts use the same language, or a language code is unavailable, the label shows the layout name instead. |
+| Hiding the menu bar item | Choose **Hidden** in **General**, or hold `⌘` and drag the item out of the menu bar. Both save the hidden state. Kawa and its shortcuts keep running. |
+| Opening settings | Open the app from Finder or Spotlight to show settings, including when it is already running or the menu bar item is hidden. Starting at login is silent. |
+| Settings window | Native macOS toolbar tabs, fixed width, and height fitted to the active tab. Drag the labeled strip at the bottom to set the saved maximum height. The window may shrink back to fit a short tab after the drag; long contents scroll. A smaller display limits the window without replacing the saved maximum. |
+| Quitting | The button at the bottom of either settings tab quits Kawa, even when its menu bar item is hidden. The standard window close button only closes settings. |
+| Shortcut recording | [KeyboardShortcuts 3.1.0](https://github.com/sindresorhus/KeyboardShortcuts/releases/tag/3.1.0) includes the [recorder compatibility fix for macOS 26/27](https://github.com/sindresorhus/KeyboardShortcuts/issues/241). Use combinations such as `⌃1` if they are not already in use. |
 
-下载后解压 `Kawa-arm64.zip`，将 `kawa-ng.app` 移入“应用程序”目录并打开。当前自动发布包使用 ad-hoc 签名，尚未接入 Apple Developer ID 签名和公证。如果 macOS 阻止首次打开，请先尝试打开一次，然后前往“系统设置 → 隐私与安全性”，确认应用来源可信后选择“仍要打开”。详见 [Apple 官方说明](https://support.apple.com/guide/mac-help/mh40617/mac)。
+Kawa still supports direct input-source selection from its menu, an optional centered switching indicator that does not take keyboard focus, and automatic or manual refresh of the input-source list. It does not ask for Accessibility or Input Monitoring permissions.
 
-## 系统要求
+## Use
 
-- Apple Silicon Mac（当前仅构建 `arm64`）
-- macOS 14 或更高版本
-- Xcode 16 或更高版本（本地已使用 Xcode 26.6 验证）
-- 首次构建需要联网解析 Swift Package Manager 依赖
+1. Open **Kawa**. Go to **Shortcuts**, click the field beside an enabled input source, and press the desired combination once recording starts.
+2. Press the shortcut from another app, or select the input source directly from Kawa's menu.
+3. Use **General** to change the interface language, choose what the menu bar shows, or enable **Launch at Login** and the switching indicator.
+4. If the item is hidden, reopen **Kawa** to change its settings or quit it.
 
-## 当前功能
+This fork keeps its settings separate from the original Kawa and kawa-ng. It does not import their shortcuts. Quit the previous build before trying another copy.
 
-- 为每个已启用输入法设置独立的全局快捷键
-- 从菜单栏查看并直接切换输入法
-- 菜单栏始终显示固定的 kawa-ng 图标，不随输入法切换而变化
-- 可选的居中切换提示，不抢占当前应用的键盘焦点
-- 支持登录时启动
-- 输入法列表变化后自动刷新，也可以手动刷新
-- 无需辅助功能或输入监控权限
+## Caveats
 
-## 技术变化
+Some Chinese, Japanese, Korean, and Vietnamese input methods may not take effect immediately in the active text field, even when macOS shows the new input source. This fork does not add a workaround for the [CJKV limitation documented by the original Kawa project](https://github.com/hatashiro/kawa#cjkv-input-sources).
 
-- 使用 Swift 6，并启用严格并发检查
-- 使用 SwiftUI 构建菜单栏、设置窗口和切换提示
-- 保留 AppKit 和 Carbon 输入源接口以完成系统输入法切换
-- 使用 Swift Package Manager 管理 `KeyboardShortcuts 3.0.1`
-- 移除 Carthage、MASShortcut、Storyboard 和旧版 Intel 构建配置
+## Build from source
 
-## 本地构建与运行
+- Apple Silicon (`arm64`) and macOS **14 or later**.
+- **Xcode 26 or later** (checked with Xcode 26.5).
+- Internet access the first time Xcode resolves the Swift package dependency.
 
-### 使用 Xcode
+Open `kawa.xcodeproj`, choose the **kawa** scheme and **My Mac**, then build and run. For a terminal build from the repository root:
 
-1. 使用 Xcode 打开 `kawa.xcodeproj`。
-2. 选择 `kawa` scheme 和本机运行目标 `My Mac`。
-3. 点击 Run，或按 `Command-R`。
-
-kawa-ng 是菜单栏应用，不会显示在 Dock 中。首次运行会自动打开设置窗口；之后可以点击菜单栏中的 kawa-ng 图标并选择“设置…”。
-
-### 使用命令行
-
-在仓库根目录执行：
-
-```bash
-xcodebuild -quiet \
+```sh
+xcodebuild \
   -project kawa.xcodeproj \
   -scheme kawa \
-  -configuration Debug \
+  -configuration Release \
   -sdk macosx \
   -arch arm64 \
-  -derivedDataPath "$PWD/build/DerivedData" \
-  CODE_SIGNING_ALLOWED=NO \
+  -derivedDataPath "$PWD/build/Local" \
+  -disableAutomaticPackageResolution \
   build
 ```
 
-构建后的应用位于：
+Open `build/Local/Build/Products/Release/Kawa.app`. This is a local build, not a notarized distribution. The [CI workflow](.github/workflows/ci.yml) builds and checks the Apple Silicon app without publishing a binary.
 
-```text
-build/DerivedData/Build/Products/Debug/kawa-ng.app
-```
+## Sources and credits
 
-启动刚刚构建的应用：
+| Source | Contribution |
+| --- | --- |
+| [Kawa by Hyunje Jun](https://github.com/hatashiro/kawa) | The original input-source switcher and the MIT-licensed code inherited through kawa-ng. |
+| [Akelio-zhang/kawa-ng 2.1.0, commit `06fcbd9`](https://github.com/Akelio-zhang/kawa-ng/commit/06fcbd931a16e734a888ea06b5db40cffd7ffef7) | The direct code base: Apple Silicon support, SwiftUI settings, input switching, global shortcuts, and the switching indicator. |
+| [KeyboardShortcuts 3.1.0 by Sindre Sorhus and contributors](https://github.com/sindresorhus/KeyboardShortcuts/releases/tag/3.1.0) | The Swift package for recording and registering global shortcuts. The [macOS 26/27 recorder fix](https://github.com/sindresorhus/KeyboardShortcuts/commit/df7b7ce53a2cfa4434513411f24972dd5ae0b50d), reported in [#241](https://github.com/sindresorhus/KeyboardShortcuts/issues/241), comes from that release. |
+| [This fork](CHANGELOG.md#unreleased--this-fork) | Localization, text input-source labels, hiding and restoring the menu bar item, opening settings on demand, adaptive window height, and quitting from settings were implemented on top of kawa-ng. |
 
-```bash
-open "$PWD/build/DerivedData/Build/Products/Debug/kawa-ng.app"
-```
+The following forks were evaluated but not merged: [bencasper's universal build](https://github.com/hatashiro/kawa/pull/37), [synthdnb's SwiftPM migration](https://github.com/synthdnb/kawa/commit/a6e8c2a), [real-michael-zhou's launch and hotkey changes](https://github.com/real-michael-zhou/kawa/commit/0ad7231), and [edwardez's CJKV workaround](https://github.com/edwardez/kawa/releases/tag/v2.0.0). [Kawa Modern](https://github.com/ghotriw/kawa-modern) was a visual reference, not a code source.
 
-如果 kawa-ng 已经运行，`open` 会继续使用原有进程。修改代码并重新构建后，可以先退出旧进程，再启动新版本：
-
-```bash
-pkill -x kawa-ng 2>/dev/null || true
-open "$PWD/build/DerivedData/Build/Products/Debug/kawa-ng.app"
-```
-
-需要强制显示设置窗口进行调试时，可以执行：
-
-```bash
-pkill -x kawa-ng 2>/dev/null || true
-open -n "$PWD/build/DerivedData/Build/Products/Debug/kawa-ng.app" \
-  --args --show-settings
-```
-
-以上命令会跳过代码签名，仅适用于本地开发和运行，不会生成可分发的安装包。
-
-## CI 与发布
-
-- [CI 工作流](.github/workflows/ci.yml)会在分支推送、Pull Request 和手动触发时，使用 GitHub 的 Apple Silicon macOS runner 构建 Debug 版本。
-- [Release 工作流](.github/workflows/release.yml)会在推送 `v*` 标签时构建 Release 版本，执行 ad-hoc 签名，并发布 `Kawa-arm64.zip` 和 `Kawa-arm64.zip.sha256`。
-- 标签中的版本号必须与 `kawa/Info.plist` 的 `CFBundleShortVersionString` 一致，否则发布任务会停止。
-
-发布 2.1.0 的示例：
-
-```bash
-git tag v2.1.0
-git push origin v2.1.0
-```
-
-标签推送成功后，可以在仓库的 Actions 页面查看构建进度。工作流完成后，Release badge、Releases 页面和上方的直接下载链接会自动指向最新版本。
-
-## 使用方式
-
-1. 打开 kawa-ng 设置窗口，在“快捷键”页面为常用输入法录制快捷键。
-2. 保持其他应用位于前台，按对应快捷键即可直接切换输入法。
-3. 在“通用”页面可以控制登录时启动和输入法切换提示。
-4. 也可以点击菜单栏 kawa-ng 图标，从输入法列表中直接切换。
+Native integration references: Apple's [macOS settings guidelines](https://developer.apple.com/design/human-interface-guidelines/settings), [menu bar item visibility](https://developer.apple.com/documentation/appkit/nsstatusitem/isvisible), and [launch event constants](https://developer.apple.com/documentation/coreservices/apple_events/1556410-launch_apple_event_constants). The [EXO](https://github.com/exo-explore/exo/blob/main/app/EXO/EXO/Models/AppLaunchKind.swift) and [Conduit](https://github.com/cogwheel0/conduit/blob/main/desktop/crates/app/src/shell/login_item.rs) login-item implementations served as references.
 
 ## License
 
-kawa-ng 基于[原 Kawa 项目](https://github.com/utatti/kawa)继续开发，并依照 [MIT License](LICENSE) 发布。
+[MIT](LICENSE). The original copyright notice is retained. Thanks to the maintainers and contributors of [Kawa](https://github.com/hatashiro/kawa), [kawa-ng](https://github.com/Akelio-zhang/kawa-ng), and [KeyboardShortcuts](https://github.com/sindresorhus/KeyboardShortcuts).
