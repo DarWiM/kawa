@@ -14,8 +14,8 @@ struct SourceShortcutRow: View {
         Text(source.name)
           .font(.body.weight(.medium))
 
-        if !source.languageSummary.isEmpty {
-          Text(source.languageSummary)
+        if let language = source.languages.first {
+          Text(text.languageName(language))
             .font(.caption)
             .foregroundStyle(.secondary)
         }

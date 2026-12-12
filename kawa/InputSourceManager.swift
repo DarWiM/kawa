@@ -32,12 +32,9 @@ struct InputSource: Identifiable, Equatable {
     .init("input-source.\(id)")
   }
 
-  var languageSummary: String {
-    guard let primaryLanguage = languages.first else {
-      return ""
-    }
-
-    return Locale.current.localizedString(forLanguageCode: primaryLanguage) ?? primaryLanguage
+  func menuBarTitle(among sources: [InputSource]) -> String {
+    let alternatives = sources.lazy.filter { $0.id != id }.map(\.menuBarBadge)
+    return menuBarBadge.title(among: alternatives)
   }
 
   static func == (lhs: InputSource, rhs: InputSource) -> Bool {
@@ -72,21 +69,11 @@ final class InputSourceManager: ObservableObject {
       PermanentStorage.showsSwitchHUD = showsSwitchHUD
     }
   }
-  @Published var interfaceLanguage: InterfaceLanguage {
-    didSet {
-      PermanentStorage.interfaceLanguage = interfaceLanguage
-      text = InterfaceText(interfaceLanguage)
-    }
-  }
-
-  private(set) var text: InterfaceText
+  let text = InterfaceText()
 
   private var notificationObservers: [NSObjectProtocol] = []
 
   init() {
-    let language = PermanentStorage.interfaceLanguage
-    interfaceLanguage = language
-    text = InterfaceText(language)
     showsSwitchHUD = PermanentStorage.showsSwitchHUD
     launchesAtLogin = SMAppService.mainApp.status == .enabled
     refreshSources()

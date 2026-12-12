@@ -225,73 +225,28 @@
         }
       }
     },
-    "Appearance": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Appearance"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Оформление"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "界面"
-          }
-        }
-      }
-    },
     "Interface Language": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Interface Language"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Язык программы"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "界面语言"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Interface Language" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Язык интерфейса" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "界面语言" } }
       }
     },
-    "System Default": {
+    "Open Language & Region": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "System Default"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Как в системе"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "跟随系统"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Open Language & Region" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Открыть «Язык и регион»" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "打开“语言与地区”" } }
+      }
+    },
+    "In System Settings → General → Language & Region, add Kawa under Applications, choose a language, then reopen Kawa.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "In System Settings → General → Language & Region, add Kawa under Applications, choose a language, then reopen Kawa." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "В разделе «Системные настройки → Основные → Язык и регион» добавьте Kawa в список приложений, выберите язык и откройте Kawa заново." } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "在“系统设置 → 通用 → 语言与地区”的“应用程序”列表中添加 Kawa，选择语言，然后重新打开 Kawa。" } }
       }
     },
     "Startup": {

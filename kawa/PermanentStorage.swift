@@ -3,7 +3,6 @@ import Foundation
 enum PermanentStorage {
   private enum Key {
     static let showsSwitchHUD = "shows-switch-hud"
-    static let interfaceLanguage = "interface-language"
     static let menuBarIconMode = "menu-bar-icon-mode"
     static let maximumPreferencesHeight = "maximum-preferences-height"
   }
@@ -28,16 +27,6 @@ enum PermanentStorage {
     }
     set {
       UserDefaults.standard.set(newValue.rawValue, forKey: Key.menuBarIconMode)
-    }
-  }
-
-  static var interfaceLanguage: InterfaceLanguage {
-    get {
-      UserDefaults.standard.string(forKey: Key.interfaceLanguage)
-        .flatMap(InterfaceLanguage.init(rawValue:)) ?? .system
-    }
-    set {
-      UserDefaults.standard.set(newValue.rawValue, forKey: Key.interfaceLanguage)
     }
   }
 

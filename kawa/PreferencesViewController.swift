@@ -4,7 +4,6 @@ import SwiftUI
 struct PreferencesView: View {
   @ObservedObject var model: InputSourceManager
   let onPreferredHeight: (CGFloat) -> Void
-  @State private var didChooseLanguage = false
 
   var body: some View {
     VStack(spacing: 0) {
@@ -13,10 +12,8 @@ struct PreferencesView: View {
         general: generalPane,
         shortcutsTitle: model.text("Shortcuts"),
         generalTitle: model.text("General"),
-        initialTab: didChooseLanguage ? 1 : 0,
         onPreferredHeight: { onPreferredHeight($0 + PreferencesSizing.gripHeight) }
       )
-      .id(model.interfaceLanguage)
 
       HStack(spacing: 12) {
         Label(model.text("Drag to set the maximum window height"), systemImage: "arrow.up.and.down")
@@ -52,9 +49,6 @@ struct PreferencesView: View {
     } message: {
       Text(model.errorMessage ?? model.text("Unknown error"))
     }
-    .onChange(of: model.interfaceLanguage) {
-      PreferencesWindowController.shared.window?.title = model.text("Kawa — Settings")
-    }
   }
 
   private var shortcutsPane: some View {
@@ -78,29 +72,19 @@ struct PreferencesView: View {
 
   private var generalPane: some View {
     VStack(alignment: .leading, spacing: 12) {
-      GroupBox(model.text("Appearance")) {
+      GroupBox(model.text("Menu Bar Icon")) {
+        menuBarModeButtons
+      }
+
+      GroupBox(model.text("Interface Language")) {
         VStack(alignment: .leading, spacing: 8) {
-          Picker(
-            model.text("Interface Language"),
-            selection: Binding(
-              get: { model.interfaceLanguage },
-              set: { language in
-                didChooseLanguage = true
-                model.interfaceLanguage = language
-              }
-            )
-          ) {
-            ForEach(InterfaceLanguage.allCases, id: \.self) { language in
-              Text(language.explicitName ?? model.text("System Default"))
-            }
+          Text(verbatim: "English · Русский · 简体中文")
+          if let settings = URL(string: "x-apple.systempreferences:com.apple.Localization-Settings.extension") {
+            Link(model.text("Open Language & Region"), destination: settings)
           }
-          .pickerStyle(.menu)
-          Picker(model.text("Menu Bar Icon"), selection: $model.menuBarIconMode) {
-            ForEach(MenuBarIconMode.allCases, id: \.self) { mode in
-              Text(model.text(mode.titleKey)).tag(mode)
-            }
-          }
-          .pickerStyle(.menu)
+          Text(model.text("In System Settings → General → Language & Region, add Kawa under Applications, choose a language, then reopen Kawa."))
+            .font(.caption)
+            .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
       }
@@ -133,6 +117,51 @@ struct PreferencesView: View {
       }
     }
   }
+
+  private var menuBarModeButtons: some View {
+    let sourceTitle = model.sources.first { $0.id == model.selectedSourceID }?.menuBarTitle(among: model.sources)
+    return HStack(spacing: 8) {
+      ForEach(MenuBarIconMode.allCases, id: \.self) { mode in
+        let isSelected = model.menuBarIconMode == mode
+        Button {
+          model.menuBarIconMode = mode
+        } label: {
+          VStack(spacing: 6) {
+            ZStack {
+              Capsule().fill(Color.primary.opacity(0.07))
+              if mode == .inputSource, let sourceTitle {
+                Text(sourceTitle)
+                  .lineLimit(1)
+                  .padding(.horizontal, 8)
+              } else if mode != .hidden {
+                Image("StatusItemIcon")
+                  .resizable()
+                  .scaledToFit()
+                  .frame(width: 20, height: 20)
+              }
+            }
+            .frame(height: 26)
+            .accessibilityHidden(true)
+
+            Text(model.text(mode.titleKey))
+              .lineLimit(1)
+          }
+          .frame(maxWidth: .infinity)
+          .padding(.vertical, 4)
+        }
+        .overlay {
+          if isSelected {
+            let outline = RoundedRectangle(cornerRadius: 6)
+            outline.fill(Color.accentColor.opacity(0.16))
+              .overlay { outline.strokeBorder(Color.accentColor, lineWidth: 2) }
+              .allowsHitTesting(false)
+          }
+        }
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+      }
+    }
+    .buttonStyle(.bordered)
+  }
 }
 
 private struct PreferencesTabs<Shortcuts: View, General: View>: NSViewControllerRepresentable {
@@ -140,7 +169,6 @@ private struct PreferencesTabs<Shortcuts: View, General: View>: NSViewController
   let general: General
   let shortcutsTitle: String
   let generalTitle: String
-  let initialTab: Int
   let onPreferredHeight: (CGFloat) -> Void
 
   func makeNSViewController(context: Context) -> MeasuredTabsController {
@@ -152,7 +180,6 @@ private struct PreferencesTabs<Shortcuts: View, General: View>: NSViewController
     controller.canPropagateSelectedChildViewControllerTitle = false
     controller.addTabViewItem(makeTab(title: shortcutsTitle, symbol: "command", content: shortcuts, index: 0, controller: controller))
     controller.addTabViewItem(makeTab(title: generalTitle, symbol: "gearshape", content: general, index: 1, controller: controller))
-    controller.selectedTabViewItemIndex = initialTab
     return controller
   }
 

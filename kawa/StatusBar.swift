@@ -39,9 +39,8 @@ final class StatusBarController {
   private func apply(_ mode: MenuBarIconMode, selection: String?, sources: [InputSource]) {
     if mode != .hidden, let button = statusItem.button {
       if mode == .inputSource, let source = sources.first(where: { $0.id == selection }) {
-        let alternatives = sources.lazy.filter { $0.id != source.id }.map(\.menuBarBadge)
         button.image = nil
-        button.title = source.menuBarBadge.title(among: alternatives)
+        button.title = source.menuBarTitle(among: sources)
         button.toolTip = source.name
         button.setAccessibilityLabel("Kawa: \(source.name)")
         statusItem.length = NSStatusItem.variableLength

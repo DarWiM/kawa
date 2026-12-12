@@ -8,7 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		A00000000000000000000003 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000002 /* KeyboardShortcuts */; };
-		A00000000000000000000004 /* InterfaceLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000005 /* InterfaceLanguage.swift */; };
+		A00000000000000000000004 /* InterfaceText.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000005 /* InterfaceText.swift */; };
 		A00000000000000000000006 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000007 /* Localizable.xcstrings */; };
 		A00000000000000000000008 /* AppPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000009 /* AppPresentation.swift */; };
 		A0000000000000000000000A /* PreferencesSizing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000000B /* PreferencesSizing.swift */; };
@@ -25,7 +25,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		A00000000000000000000005 /* InterfaceLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterfaceLanguage.swift; sourceTree = "<group>"; };
+		A00000000000000000000005 /* InterfaceText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterfaceText.swift; sourceTree = "<group>"; };
 		A00000000000000000000007 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		A00000000000000000000009 /* AppPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPresentation.swift; sourceTree = "<group>"; };
 		A0000000000000000000000B /* PreferencesSizing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesSizing.swift; sourceTree = "<group>"; };
@@ -76,7 +76,7 @@
 			children = (
 				CC6D8ECD1B654099005682C0 /* AppDelegate.swift */,
 				A00000000000000000000009 /* AppPresentation.swift */,
-				A00000000000000000000005 /* InterfaceLanguage.swift */,
+				A00000000000000000000005 /* InterfaceText.swift */,
 				CC69E0791B6646B200A92F58 /* StatusBar.swift */,
 				CC4065BD1B6D334B000E1E87 /* PermanentStorage.swift */,
 				CC69E0751B663E1E00A92F58 /* MainWindowController.swift */,
@@ -180,7 +180,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				CC1FEF6F1B685FD3005E9BC8 /* ShortcutCellView.swift in Sources */,
-				A00000000000000000000004 /* InterfaceLanguage.swift in Sources */,
+				A00000000000000000000004 /* InterfaceText.swift in Sources */,
 				A00000000000000000000008 /* AppPresentation.swift in Sources */,
 				CC4181681B6CB3CB007DA794 /* PreferencesViewController.swift in Sources */,
 				A0000000000000000000000A /* PreferencesSizing.swift in Sources */,
