@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.1 — this fork
+
+- Use the language selected for Kawa in macOS Language & Region for the interface, shortcut recorder, and input-source labels.
+- List supported interface languages next to the system settings link and replace the menu bar mode menu with three preview buttons.
+
 ## 2.2.0 — this fork
 
 ### Added
