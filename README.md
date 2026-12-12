@@ -22,8 +22,8 @@ If the original Kawa is already installed, avoid replacing it by accident. Quit 
 
 | Feature | Behavior |
 | --- | --- |
-| Interface language | **System Default**, **English**, **Русский**, or **简体中文**. The choice applies to Kawa's interface immediately; macOS still supplies the names of the input sources. Unsupported system languages fall back to English. |
-| Menu bar display | Show the Kawa icon, show the current input source as a label such as **EN** or **RU**, or hide the item. When several layouts use the same language, or a language code is unavailable, the label shows the layout name instead. |
+| Interface language | English, Russian, and Simplified Chinese. **General** lists the languages and links to macOS **System Settings → General → Language & Region → Applications**. Set Kawa’s language there, then reopen Kawa. |
+| Menu bar display | Choose a preview in **General**: the Kawa icon, the current input source as a label such as **EN** or **RU**, or no item. When several layouts use the same language, or a language code is unavailable, the label shows the layout name instead. |
 | Hiding the menu bar item | Choose **Hidden** in **General**, or hold `⌘` and drag the item out of the menu bar. Both save the hidden state. Kawa and its shortcuts keep running. |
 | Opening settings | Open the app from Finder or Spotlight to show settings, including when it is already running or the menu bar item is hidden. Starting at login is silent. |
 | Settings window | Native macOS toolbar tabs, fixed width, and height fitted to the active tab. Drag the labeled strip at the bottom to set the saved maximum height. The window may shrink back to fit a short tab after the drag; long contents scroll. A smaller display limits the window without replacing the saved maximum. |
@@ -32,11 +32,26 @@ If the original Kawa is already installed, avoid replacing it by accident. Quit 
 
 Kawa still supports direct input-source selection from its menu, an optional centered switching indicator that does not take keyboard focus, and automatic or manual refresh of the input-source list. It does not ask for Accessibility or Input Monitoring permissions.
 
+## Screenshots
+
+| Shortcuts | General |
+| --- | --- |
+| ![Shortcuts settings in light appearance](resource/png/screenshots/shortcuts-light.png) | ![General settings in light appearance](resource/png/screenshots/general-light.png) |
+
+<details>
+<summary>Dark appearance</summary>
+
+| Shortcuts | General |
+| --- | --- |
+| ![Shortcuts settings in dark appearance](resource/png/screenshots/shortcuts-dark.png) | ![General settings in dark appearance](resource/png/screenshots/general-dark.png) |
+
+</details>
+
 ## Use
 
 1. Open **Kawa**. Go to **Shortcuts**, click the field beside an enabled input source, and press the desired combination once recording starts.
 2. Press the shortcut from another app, or select the input source directly from Kawa's menu.
-3. Use **General** to change the interface language, choose what the menu bar shows, or enable **Launch at Login** and the switching indicator.
+3. Use **General** to open macOS language settings, choose what the menu bar shows, or enable **Launch at Login** and the switching indicator.
 4. If the item is hidden, reopen **Kawa** to change its settings or quit it.
 
 This fork keeps its settings separate from the original Kawa and kawa-ng. It does not import their shortcuts. Quit the previous build before trying another copy.
