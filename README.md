@@ -4,7 +4,11 @@
 
 [![Apple Silicon build status](https://github.com/DarWiM/kawa/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/DarWiM/kawa/actions/workflows/ci.yml?query=branch%3Amaster)
 
-A macOS input source switcher with user-defined shortcuts.
+Switch macOS input sources with shortcuts on Apple Silicon. Assign a shortcut to each keyboard layout or input method and switch to it directly.
+
+**[Download Kawa for Apple Silicon](https://github.com/DarWiM/kawa/releases/latest/download/Kawa-arm64.zip)** · [Release notes](https://github.com/DarWiM/kawa/releases/latest) · [Screenshots](#screenshots)
+
+Requires **macOS 14 or later**, including **macOS 26 (Tahoe)** and **macOS 27 (Golden Gate)**. No Xcode or Rosetta needed. macOS may ask you to approve the app on first launch; see [installation instructions](#install).
 
 This Apple Silicon fork is based on [Akelio-zhang/kawa-ng 2.1.0](https://github.com/Akelio-zhang/kawa-ng/tree/v2.1.0), which continues [Hyunje Jun's original Kawa](https://github.com/hatashiro/kawa).
 
@@ -12,9 +16,9 @@ See [CHANGELOG.md](CHANGELOG.md) for what changed here and the releases inherite
 
 ## Install
 
-Kawa requires an **Apple Silicon Mac with macOS 14 or later**. When a build is available in [GitHub Releases](https://github.com/DarWiM/kawa/releases), download `Kawa-arm64.zip`, extract it, and move `Kawa.app` to Applications. The accompanying `Kawa-arm64.zip.sha256` records the archive checksum.
+Download `Kawa-arm64.zip` using the link above, extract it, and move `Kawa.app` to Applications. The [SHA-256 checksum](https://github.com/DarWiM/kawa/releases/latest/download/Kawa-arm64.zip.sha256) is available separately.
 
-These prereleases are ad hoc signed, **not Developer ID signed or notarized**. If macOS blocks the first launch, check that the download came from this repository. If you choose to trust it, follow [Apple's instructions to approve this app](https://support.apple.com/guide/mac-help/mh40617/mac) in **System Settings → Privacy & Security → Open Anyway** after attempting to open it.
+Release builds are ad hoc signed, **not Developer ID signed or notarized**. If macOS blocks the first launch, check that the download came from this repository. If you choose to trust it, follow [Apple's instructions to approve this app](https://support.apple.com/guide/mac-help/mh40617/mac) in **System Settings → Privacy & Security → Open Anyway** after attempting to open it.
 
 If the original Kawa is already installed, avoid replacing it by accident. Quit it before trying the fork if both use the same keyboard shortcuts.
 
